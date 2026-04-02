@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { listUsersApi, updateUserApi, deactivateUserApi } from '../api/users.api';
 import { User, Pagination } from '../types';
+import { useDebounce } from '../hooks/useDebounce';
 
 const UsersPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -9,6 +10,7 @@ const UsersPage: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 400);
 
   const loadUsers = useCallback(async (page = 1) => {
     try {
@@ -16,7 +18,7 @@ const UsersPage: React.FC = () => {
       const params: any = { page, limit: 10 };
       if (roleFilter) params.role = roleFilter;
       if (statusFilter) params.status = statusFilter;
-      if (search) params.search = search;
+      if (debouncedSearch) params.search = debouncedSearch;
 
       const res = await listUsersApi(params);
       setUsers(res.data.items);
@@ -26,7 +28,7 @@ const UsersPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [roleFilter, statusFilter, search]);
+  }, [roleFilter, statusFilter, debouncedSearch]);
 
   useEffect(() => { loadUsers(); }, [loadUsers]);
 

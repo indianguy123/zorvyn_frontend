@@ -3,6 +3,7 @@ import { listRecordsApi, createRecordApi, updateRecordApi, deleteRecordApi } fro
 import api from '../api/axios';
 import { FinancialRecord, Pagination } from '../types';
 import { useAuth } from '../hooks/useAuth';
+import { useDebounce } from '../hooks/useDebounce';
 
 const RecordsPage: React.FC = () => {
   const { isAdmin, isViewer } = useAuth();
@@ -13,6 +14,7 @@ const RecordsPage: React.FC = () => {
 
   const [typeFilter, setTypeFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const debouncedCategory = useDebounce(categoryFilter, 400);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
@@ -34,7 +36,7 @@ const RecordsPage: React.FC = () => {
       setLoading(true);
       const params: any = { page, limit: 10 };
       if (typeFilter) params.type = typeFilter;
-      if (categoryFilter) params.category = categoryFilter;
+      if (debouncedCategory) params.category = debouncedCategory;
       if (dateFrom) params.dateFrom = dateFrom;
       if (dateTo) params.dateTo = dateTo;
       const res = await listRecordsApi(params);
@@ -45,7 +47,7 @@ const RecordsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [typeFilter, categoryFilter, dateFrom, dateTo]);
+  }, [typeFilter, debouncedCategory, dateFrom, dateTo]);
 
   useEffect(() => { loadRecords(); }, [loadRecords]);
 
